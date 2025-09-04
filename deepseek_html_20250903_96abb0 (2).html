@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planner de Estudos - Medicina</title>
+    <style>
+        :root {
+            --lilac-light: #e6e6fa;
+            --lilac-medium: #d8bfd8;
+            --lilac-dark: #9370db;
+            --lavender: #e6e6fa;
+            --pastel-pink: #ffd1dc;
+            --pastel-green: #c8e6c9;
+            --pastel-blue: #bbdefb;
+            --pastel-yellow: #fff9c4;
+            --text-dark: #4a4a4a;
+            --text-light: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--lilac-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--lilac-medium), var(--lilac-dark));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .planner-container {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .manage-subjects {
+            margin-bottom: 15px;
+        }
+        
+        .manage-btn {
+            background-color: var(--lilac-dark);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .topics-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .topic-item {
+            background-color: var(--lavender);
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .topic-item:hover {
+            background-color: var(--lilac-medium);
+            transform: translateX(5px);
+        }
+        
+        .topic-checkbox {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .topic-text {
+            flex: 1;
+        }
+        
+        .topic-item.completed .topic-text {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .progress-container {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: var(--pastel-blue);
+            border-radius: 5px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--lilac-dark);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .planner {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .week-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .week-days {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+        
+        .day-column {
+            background-color: var(--lavender);
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .day-header {
+            text-align: center;
+            padding: 10px;
+            background-color: var(--lilac-dark);
+            color: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .time-slot {
+            background-color: white;
+            border: 1px solid var(--lilac-medium);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            min-height: 80px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            background-color: var(--pastel-yellow);
+        }
+        
+        .class-time {
+            background-color: var(--pastel-pink);
+        }
+        
+        .study-time {
+            background-color: var(--pastel-green);
+        }
+        
+        .free-time {
+            background-color: var(--pastel-blue);
+        }
+        
+        .time-label {
+            font-size: 0.8rem;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+        
+        .topic-content {
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        button {
+            background-color: var(--lilac-dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: var(--lilac-medium);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .subject-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-right: 5px;
+            color: white;
+        }
+        
+        .biologia { background-color: #4CAF50; }
+        .bioquimica { background-color: #9C27B0; }
+        .anatomia { background-color: #2196F3; }
+        .fisiologia { background-color: #FF9800; }
+        .farmacologia { background-color: #F44336; }
+        .patologia { background-color: #607D8B; }
+        .genetica { background-color: #009688; }
+        .microbiologia { background-color: #795548; }
+        .imunologia { background-color: #E91E63; }
+        .semiologia { background-color: #3F51B5; }
+        
+        .subject-actions {
+            margin-top: 10px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .topic-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .topic-list-item {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .topic-list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .planner-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-days {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .week-days {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Planner de Estudos - Medicina</h1>
+            <p class="subtitle">Revisão de 24 meses do 1º ao 4º período</p>
+        </header>
+        
+        <div class="planner-container">
+            <div class="sidebar">
+                <div class="manage-subjects">
+                    <button class="manage-btn" id="addSubject">Nova Matéria</button>
+                    <button class="manage-btn" id="manageSubjects">Gerenciar Matérias</button>
+                </div>
+                
+                <h2>Matérias e Tópicos</h2>
+                <div class="progress-container">
+                    <p>Progresso Geral: <span id="progress-percentage">0%</span></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="topics-list" id="topicsList">
+                    <!-- Tópicos serão preenchidos via JavaScript -->
+                </div>
+            </div>
+            
+            <div class="planner">
+                <div class="week-navigation">
+                    <button id="prevWeek">Semana Anterior</button>
+                    <h2 id="currentWeek">Semana de 16/09/2025</h2>
+                    <button id="nextWeek">Próxima Semana</button>
+                </div>
+                
+                <div class="week-days">
+                    <div class="day-column">
+                        <div class="day-header">Segunda-feira</div>
+                        <div class="time-slots" id="monday-slots">
+                            <!-- Horários serão preenchidos via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="day-column">
+                        <div class="day-header">Terça-feira</div>
+                        <div class="time-slots" id="tuesday-slots">
+                            <!-- Horários serão preenchidos via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="day-column">
+                        <div class="day-header">Quarta-feira</div>
+                        <div class="time-slots" id="wednesday-slots">
+                            <!-- Horários serão preenchidos via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="day-column">
+                        <div class="day-header">Quinta-feira</div>
+                        <div class="time-slots" id="thursday-slots">
+                            <!-- Horários serão preenchidos via JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="day-column">
+                        <div class="day-header">Sexta-feira</div>
+                        <div class="time-slots" id="friday-slots">
+                            <!-- Horários serão preenchidos via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="savePlan">Salvar Plano</button>
+                    <button id="resetPlan">Reiniciar</button>
+                    <button id="exportPlan">Exportar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar atividade no planner -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Atividade</h3>
+                <span class="close" data-modal="editModal">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="topicSubject">Matéria:</label>
+                <select id="topicSubject">
+                    <!-- Opções serão preenchidas via JavaScript -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="topicTitle">Tópico:</label>
+                <input type="text" id="topicTitle" placeholder="Digite o tópico de estudo">
+            </div>
+            <div class="form-group">
+                <label for="studyMethod">Método de Estudo:</label>
+                <select id="studyMethod">
+                    <option value="flashcards">Flashcards</option>
+                    <option value="mindmap">Mapa Mental</option>
+                    <option value="questions">Resolução de Questões</option>
+                    <option value="summary">Resumo</option>
+                    <option value="revision">Revisão Ativa</option>
+                </select>
+            </div>
+            <button id="saveTopic">Salvar</button>
+        </div>
+    </div>
+    
+    <!-- Modal para adicionar nova matéria -->
+    <div class="modal" id="addSubjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Nova Matéria</h3>
+                <span class="close" data-modal="addSubjectModal">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="newSubjectName">Nome da Matéria:</label>
+                <input type="text" id="newSubjectName" placeholder="Ex: Farmacologia II">
+            </div>
+            <div class="form-group">
+                <label for="newSubjectKey">Chave de Identificação (sem espaços):</label>
+                <input type="text" id="newSubjectKey" placeholder="Ex: farmacologia2">
+            </div>
+            <div class="form-group">
+                <label for="newSubjectColor">Cor de Identificação:</label>
+                <input type="color" id="newSubjectColor" value="#9370db">
+            </div>
+            <div class="form-group">
+                <label for="newSubjectTopics">Tópicos (um por linha):</label>
+                <textarea id="newSubjectTopics" rows="5" placeholder="Digite cada tópico em uma linha"></textarea>
+            </div>
+            <button id="saveNewSubject">Salvar Matéria</button>
+        </div>
+    </div>
+    
+    <!-- Modal para gerenciar matérias -->
+    <div class="modal" id="manageSubjectsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Gerenciar Matérias</h3>
+                <span class="close" data-modal="manageSubjectsModal">&times;</span>
+            </div>
+            <div id="subjectsList">
+                <!-- Lista de matérias será preenchida via JavaScript -->
+            </div>
+            <div class="subject-actions">
+                <button id="addNewSubjectBtn">Nova Matéria</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar matéria -->
+    <div class="modal" id="editSubjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Matéria</h3>
+                <span class="close" data-modal="editSubjectModal">&times;</span>
+            </div>
+            <input type="hidden" id="editSubjectKey">
+            <div class="form-group">
+                <label for="editSubjectName">Nome da Matéria:</label>
+                <input type="text" id="editSubjectName">
+            </div>
+            <div class="form-group">
+                <label for="editSubjectColor">Cor de Identificação:</label>
+                <input type="color" id="editSubjectColor">
+            </div>
+            <div class="form-group">
+                <label>Tópicos:</label>
+                <div class="topic-list" id="editSubjectTopicsList">
+                    <!-- Tópicos serão preenchidos via JavaScript -->
+                </div>
+                <div class="form-group">
+                    <input type="text" id="newTopicText" placeholder="Novo tópico">
+                    <button id="addNewTopic">Adicionar Tópico</button>
+                </div>
+            </div>
+            <button id="saveEditedSubject">Salvar Alterações</button>
+            <button class="delete-btn" id="deleteSubject" style="float: right;">Excluir Matéria</button>
+        </div>
+    </div>
+
+    <script>
+        // Dados das matérias e tópicos baseados nos PDFs fornecidos
+        let subjects = {
+            biologia: {
+                name: "Biologia Celular",
+                color: "#4CAF50",
+                topics: [
+                    "Conceitos sobre biologia celular",
+                    "Princípios básicos do funcionamento de células eucariontes e procariontes",
+                    "Estrutura geral das células",
+                    "Composição química das células",
+                    "Mobilidade celular",
+                    "Membrana celular",
+                    "Adesão celular, manutenção da homeostase iônica e hídrica",
+                    "Composição e organização da membrana plasmática",
+                    "Estrutura e funções do citoesqueleto",
+                    "Estrutura e funções do retículo endoplasmático",
+                    "Estrutura e funções do aparelho de Golgi",
+                    "Trânsito de vesículas e endereçamento",
+                    "As mitocôndrias e seu papel biológico",
+                    "Lisossomos e peroxissomos",
+                    "O núcleo interfásico",
+                    "O ciclo de divisão celular",
+                    "Apoptose"
+                ]
+            },
+            bioquimica: {
+                name: "Bioquímica Fundamental",
+                color: "#9C27B0",
+                topics: [
+                    "Água, pH e Tampões Fisiológicos",
+                    "Via das Pentoses Fosfato e Ciclo do Ácido Cítrico",
+                    "Aminoácidos, Proteínas e Enzimas",
+                    "Metabolismo do Glicogênio: Glicogênese e Glicogenólise; Gliconeogênese",
+                    "Introdução ao Metabolismo: Glicólise",
+                    "Metabolismo de Lipídeos: Beta Oxidação e Lipogênese",
+                    "Degradação e Síntese de Aminoácidos e Excreção da Uréia",
+                    "Cadeia de Transporte de Elétrons e Fosforilação Oxidativa"
+                ]
+            },
+            anatomia: {
+                name: "Anatomia I e II",
+                color: "#2196F3",
+                topics: [
+                    "Bases conceituais da Anatomia Humana",
+                    "Anatomia do Tórax I (Parede torácica anterior e dorso)",
+                    "Anatomia do Tórax II (Mediastino, Pleura e Pulmões, Timo)",
+                    "Anatomia do Tórax III (Anatomia da Mama)",
+                    "Anatomia do Tórax IV (Coração e vasos da base)",
+                    "Sistema vascular",
+                    "Abdome I (Divisões e estrutura da parede abdominal)",
+                    "Abdome II (Peritônio, Omento e Mesentérios)",
+                    "Abdome III (Esôfago e estômago)",
+                    "Abdome IV (Intestino Delgado e Cólon)",
+                    "Abdome V (Fígado e Vias biliares, Pâncreas e Baço)",
+                    "Genital I (Órgãos Genitais Femininos)",
+                    "Genital II (Órgãos Genitais Masculinos)",
+                    "Cabeça e Pescoço",
+                    "Anatomia de Membnos Superiores e Inferiores",
+                    "Neuroanatomia"
+                ]
+            },
+            fisiologia: {
+                name: "Histofisiologia I e III",
+                color: "#FF9800",
+                topics: [
+                    "Meio interno e homeostase",
+                    "Fisiologia celular",
+                    "Histologia - Tecidos básicos",
+                    "Fisiologia do Sangue",
+                    "Endocrinologia e Reprodução",
+                    "Neurofisiologia",
+                    "Fisiologia muscular",
+                    "Fisiologia Cardiovascular",
+                    "Fisiologia Respiratória",
+                    "Fisiologia Termorreguladora",
+                    "Fisiologia Renal e Líquidos Corporais",
+                    "Histologia do trato gastrointestinal",
+                    "Fisiologia do Sistema digestório",
+                    "Metabolismo e Equilíbrio energético",
+                    "Controle Endócrino do Crescimento e do Metabolismo",
+                    "Fisiologia da Reprodução e do Desenvolvimento"
+                ]
+            },
+            farmacologia: {
+                name: "Farmacologia I",
+                color: "#F44336",
+                topics: [
+                    "Conceitos Fundamentais da Farmacologia Geral",
+                    "Introdução ao uso de terapia dos antibióticos",
+                    "Farmacologia Cardiovascular",
+                    "Farmacologia do sangue",
+                    "Farmacologia do Aparelho digestivo"
+                ]
+            },
+            patologia: {
+                name: "Patologia Geral",
+                color: "#607D8B",
+                topics: [
+                    "Métodos de estudo em patologia",
+                    "Adaptação, dano e morte celular",
+                    "Inflamação aguda e crônica",
+                    "Tecido de renovação e reparação: regeneração, cicatrização e fibrose",
+                    "Distúrbios Circulatórios",
+                    "Neoplasias"
+                ]
+            },
+            genetica: {
+                name: "Genética Humana",
+                color: "#009688",
+                topics: [
+                    "Introdução à Genética Médica",
+                    "Bases Moleculares e Padrões de Herança",
+                    "Anomalias Cromossômicas",
+                    "Erros Inatos do Metabolismo e Genética do Câncer",
+                    "Aplicações Clínicas",
+                    "Atividades Práticas"
+                ]
+            },
+            microbiologia: {
+                name: "Microbiologia Médica",
+                color: "#795548",
+                topics: [
+                    "Fundamentos de Microbiologia",
+                    "Citologia Bacteriana",
+                    "Fisiologia Bacteriana",
+                    "Cultivo e Crescimento de Microorganismos",
+                    "Bactérias de Importância Médica",
+                    "Fungos",
+                    "Vírus"
+                ]
+            },
+            imunologia: {
+                name: "Imunologia",
+                color: "#E91E63",
+                topics: [
+                    "Células e Órgãos do Sistema Imune",
+                    "Antígenos: estrutura e função",
+                    "Imunoglobulinas: estrutura e função",
+                    "Reação antígeno-anticorpo",
+                    "Complexo Principal de Histocompatibilidade",
+                    "Processamento e apresentação de antígenos",
+                    "Desenvolvimento Linfócito T e B",
+                    "Citocinas",
+                    "Inflamação",
+                    "Sistema Complemento",
+                    "Resposta Imune Efetora Celular",
+                    "Regulação do Sistema Imune",
+                    "Imunidade aos Microganismos",
+                    "Imunidade aos Tumores",
+                    "Reações de Hipersensibilidade",
+                    "Imunologia dos Transplantes",
+                    "Vacinas",
+                    "Imunodeficiências",
+                    "Tolerância imunológica",
+                    "Autoimunidade"
+                ]
+            },
+            semiologia: {
+                name: "Semiologia e Semiotécnica",
+                color: "#3F51B5",
+                topics: [
+                    "Biossegurança",
+                    "Técnicas assépticas",
+                    "Verificação de sinais vitais",
+                    "Administração de medicamentos",
+                    "Tratamento de feridas e curativos",
+                    "Sondagens",
+                    "Relação Médico-Paciente",
+                    "Semiotécnica da Anamnese",
+                    "Semiologia da Dor",
+                    "Semiologia da Febre",
+                    "Semiologia dos Linfonodos",
+                    "Exame físico geral",
+                    "Exame físico da cabeça e pescoço",
+                    "Semiologia dos principais sintomas respiratórios",
+                    "Semiologia dos principais sintomas cardiovasculares",
+                    "Semiologia dos principais sintomas digestivos",
+                    "Semiologia dos principais sintomas urinários",
+                    "Semiologia dos principais sintomas musculoesqueléticos",
+                    "Semiologia dos principais sintomas linfohematopoeticos",
+                    "Semiologia dos principais sintomas do Sistema Endócrino",
+                    "Semiologia dos principais sintomas em Neurologia",
+                    "Semiologia dos principais sintomas do aparelho genital"
+                ]
+            }
+        };
+
+        // Horário de aulas baseado no PDF fornecido
+        const classSchedule = {
+            monday: [
+                { time: "09:30-10:20", subject: "Histofisiologia III", type: "class" },
+                { time: "10:30-11:20", subject: "Histofisiologia III", type: "class" },
+                { time: "11:20-12:10", subject: "Histofisiologia III", type: "class" },
+                { time: "13:00-14:40", subject: "Introdução DIP", type: "class" },
+                { time: "14:40-15:30", subject: "Introdução DIP", type: "class" },
+                { time: "16:30-17:20", subject: "Introdução DIP", type: "class" },
+                { time: "17:20-18:10", subject: "Introdução DIP", type: "class" },
+                { time: "18:30-19:20", subject: "Introdução DIP", type: "class" }
+            ],
+            tuesday: [
+                { time: "07:50-08:40", subject: "Farmacologia I", type: "class" },
+                { time: "08:40-09:30", subject: "Farmacologia I", type: "class" },
+                { time: "09:30-10:20", subject: "Farmacologia I", type: "class" },
+                { time: "10:30-11:20", subject: "Farmacologia I", type: "class" },
+                { time: "13:00-14:40", subject: "Epidemiologia", type: "class" },
+                { time: "14:40-15:30", subject: "Epidemiologia", type: "class" },
+                { time: "16:30-17:20", subject: "Epidemiologia", type: "class" },
+                { time: "17:20-18:10", subject: "Epidemiologia", type: "class" },
+                { time: "18:30-19:20", subject: "Epidemiologia", type: "class" }
+            ],
+            wednesday: [
+                { time: "07:50-08:40", subject: "Módulo Integrativo IV", type: "class" },
+                { time: "08:40-09:30", subject: "Módulo Integrativo IV", type: "class" },
+                { time: "09:30-10:20", subject: "Genética Humana", type: "class" },
+                { time: "10:30-11:20", subject: "Genética Humana", type: "class" },
+                { time: "11:20-12:10", subject: "Genética Humana", type: "class" },
+                { time: "14:40-15:30", subject: "Patologia Geral", type: "class" },
+                { time: "16:30-17:20", subject: "Patologia Geral", type: "class" },
+                { time: "17:20-18:10", subject: "Semiologia II", type: "class" },
+                { time: "18:30-19:20", subject: "Semiologia II", type: "class" }
+            ],
+            thursday: [
+                { time: "14:40-15:30", subject: "Patologia Geral", type: "class" },
+                { time: "16:30-17:20", subject: "Patologia Geral", type: "class" },
+                { time: "17:20-18:10", subject: "Tutoria IV", type: "class" },
+                { time: "18:30-19:20", subject: "Patologia Geral", type: "class" }
+            ],
+            friday: [
+                { time: "07:50-08:40", subject: "Semiologia II", type: "class" },
+                { time: "08:40-09:30", subject: "Semiologia II", type: "class" },
+                { time: "09:30-10:20", subject: "Semiologia II", type: "class" },
+                { time: "10:30-11:20", subject: "Semiologia II", type: "class" },
+                { time: "11:20-12:10", subject: "Semiologia II", type: "class" },
+                { time: "13:00-14:40", subject: "Semiologia II", type: "class" },
+                { time: "14:40-15:30", subject: "Semiologia II", type: "class" },
+                { time: "16:30-17:20", subject: "Semiologia II", type: "class" },
+                { time: "17:20-18:10", subject: "Semiologia II", type: "class" },
+                { time: "18:30-19:20", subject: "Semiologia II", type: "class" }
+            ]
+        };
+
+        // Variáveis globais
+        let currentDate = new Date('2025-09-15'); // Começa na segunda-feira da próxima semana
+        let currentSlot = null;
+        let studyPlan = {};
+        let completedTopics = {};
+        let currentlyEditingSubject = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubjectsFromStorage();
+            initializeTopicsList();
+            initializePlanner();
+            setupEventListeners();
+            loadStudyPlan();
+            loadCompletedTopics();
+            updateProgress();
+            populateSubjectDropdown();
+        });
+
+        // Carrega matérias do localStorage
+        function loadSubjectsFromStorage() {
+            const savedSubjects = localStorage.getItem('subjects');
+            if (savedSubjects) {
+                subjects = JSON.parse(savedSubjects);
+            }
+        }
+
+        // Salva matérias no localStorage
+        function saveSubjectsToStorage() {
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+        }
+
+        // Inicializa a lista de tópicos
+        function initializeTopicsList() {
+            const topicsList = document.getElementById('topicsList');
+            topicsList.innerHTML = '';
+            
+            for (const [key, subject] of Object.entries(subjects)) {
+                const subjectHeader = document.createElement('h3');
+                subjectHeader.textContent = subject.name;
+                subjectHeader.style.marginTop = '15px';
+                subjectHeader.style.marginBottom = '10px';
+                topicsList.appendChild(subjectHeader);
+                
+                subject.topics.forEach(topic => {
+                    const topicItem = document.createElement('div');
+                    topicItem.className = 'topic-item';
+                    topicItem.innerHTML = `
+                        <input type="checkbox" class="topic-checkbox">
+                        <span class="subject-badge" style="background-color: ${subject.color}">${subject.name.substring(0, 3)}</span>
+                        <span class="topic-text">${topic}</span>
+                    `;
+                    topicItem.dataset.subject = key;
+                    topicItem.dataset.topic = topic;
+                    
+                    // Verificar se o tópico já foi marcado como concluído
+                    const topicKey = `${key}-${topic}`;
+                    if (completedTopics[topicKey]) {
+                        topicItem.classList.add('completed');
+                        topicItem.querySelector('.topic-checkbox').checked = true;
+                    }
+                    
+                    topicsList.appendChild(topicItem);
+                });
+            }
+        }
+
+        // Preenche o dropdown de matérias no modal de edição
+        function populateSubjectDropdown() {
+            const dropdown = document.getElementById('topicSubject');
+            dropdown.innerHTML = '';
+            
+            for (const [key, subject] of Object.entries(subjects)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = subject.name;
+                dropdown.appendChild(option);
+            }
+        }
+
+        // Inicializa o planner com os horários
+        function initializePlanner() {
+            updateWeekDisplay();
+            
+            const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+            const timeSlots = [
+                '07:00-07:50', '07:50-08:40', '08:40-09:30', '09:30-10:20', '10:30-11:20', 
+                '11:20-12:10', '12:10-13:00', '13:00-14:40', '14:40-15:30', '15:30-16:30',
+                '16:30-17:20', '17:20-18:10', '18:10-18:30', '18:30-19:20', '19:20-20:00',
+                '20:00-21:00', '21:00-22:00'
+            ];
+            
+            days.forEach(day => {
+                const slotContainer = document.getElementById(`${day}-slots`);
+                slotContainer.innerHTML = '';
+                
+                timeSlots.forEach(timeSlot => {
+                    const slotElement = document.createElement('div');
+                    slotElement.className = 'time-slot';
+                    slotElement.innerHTML = `<div class="time-label">${timeSlot}</div>`;
+                    slotElement.dataset.time = timeSlot;
+                    slotElement.dataset.day = day;
+                    
+                    // Verifica se é horário de aula
+                    const isClassTime = classSchedule[day]?.some(classTime => classTime.time === timeSlot);
+                    if (isClassTime) {
+                        slotElement.classList.add('class-time');
+                        const classInfo = classSchedule[day].find(classTime => classTime.time === timeSlot);
+                        slotElement.innerHTML += `<div class="topic-content">${classInfo.subject}</div>`;
+                    } else {
+                        slotElement.classList.add('free-time');
+                    }
+                    
+                    slotContainer.appendChild(slotElement);
+                });
+            });
+        }
+
+        // Atualiza a exibição da semana atual
+        function updateWeekDisplay() {
+            const weekStart = new Date(currentDate);
+            const weekEnd = new Date(currentDate);
+            weekEnd.setDate(weekEnd.getDate() + 4); // Apenas dias de semana
+            
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            document.getElementById('currentWeek').textContent = 
+                `Semana de ${weekStart.toLocaleDateString('pt-BR', options)} a ${weekEnd.toLocaleDateString('pt-BR', options)}`;
+        }
+
+        // Configura os event listeners
+        function setupEventListeners() {
+            document.getElementById('prevWeek').addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() - 7);
+                updateWeekDisplay();
+                loadStudyPlan();
+            });
+            
+            document.getElementById('nextWeek').addEventListener('click', () => {
+                currentDate.setDate(currentDate.getDate() + 7);
+                updateWeekDisplay();
+                loadStudyPlan();
+            });
+            
+            // Fechar modais
+            document.querySelectorAll('.close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    document.getElementById(modalId).style.display = 'none';
+                });
+            });
+            
+            document.getElementById('saveTopic').addEventListener('click', saveTopic);
+            
+            document.getElementById('savePlan').addEventListener('click', saveStudyPlan);
+            document.getElementById('resetPlan').addEventListener('click', resetStudyPlan);
+            document.getElementById('exportPlan').addEventListener('click', exportStudyPlan);
+            
+            // Adiciona event listeners para os slots de tempo
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.addEventListener('click', () => {
+                    if (!slot.classList.contains('class-time')) {
+                        currentSlot = slot;
+                        document.getElementById('editModal').style.display = 'flex';
+                    }
+                });
+            });
+            
+            // Adiciona event listeners para os checkboxes de tópicos
+            document.querySelectorAll('.topic-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const topicItem = this.closest('.topic-item');
+                    const subject = topicItem.dataset.subject;
+                    const topic = topicItem.dataset.topic;
+                    const topicKey = `${subject}-${topic}`;
+                    
+                    if (this.checked) {
+                        topicItem.classList.add('completed');
+                        completedTopics[topicKey] = true;
+                    } else {
+                        topicItem.classList.remove('completed');
+                        delete completedTopics[topicKey];
+                    }
+                    
+                    saveCompletedTopics();
+                    updateProgress();
+                });
+            });
+            
+            // Adiciona event listeners para os itens de tópico (arrastar e soltar)
+            document.querySelectorAll('.topic-item').forEach(item => {
+                item.setAttribute('draggable', 'true');
+                item.addEventListener('dragstart', dragStart);
+            });
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.addEventListener('dragover', dragOver);
+                slot.addEventListener('drop', drop);
+            });
+            
+            // Gerenciamento de matérias
+            document.getElementById('addSubject').addEventListener('click', () => {
+                document.getElementById('addSubjectModal').style.display = 'flex';
+            });
+            
+            document.getElementById('manageSubjects').addEventListener('click', () => {
+                showManageSubjectsModal();
+            });
+            
+            document.getElementById('saveNewSubject').addEventListener('click', saveNewSubject);
+            document.getElementById('addNewSubjectBtn').addEventListener('click', () => {
+                document.getElementById('manageSubjectsModal').style.display = 'none';
+                document.getElementById('addSubjectModal').style.display = 'flex';
+            });
+            
+            document.getElementById('addNewTopic').addEventListener('click', addNewTopicToSubject);
+            document.getElementById('saveEditedSubject').addEventListener('click', saveEditedSubject);
+            document.getElementById('deleteSubject').addEventListener('click', deleteSubject);
+        }
+
+        // Mostra o modal de gerenciamento de matérias
+        function showManageSubjectsModal() {
+            const subjectsList = document.getElementById('subjectsList');
+            subjectsList.innerHTML = '';
+            
+            for (const [key, subject] of Object.entries(subjects)) {
+                const subjectItem = document.createElement('div');
+                subjectItem.className = 'topic-item';
+                subjectItem.innerHTML = `
+                    <span class="subject-badge" style="background-color: ${subject.color}">${subject.name.substring(0, 3)}</span>
+                    <span class="topic-text">${subject.name}</span>
+                `;
+                
+                subjectItem.addEventListener('click', () => {
+                    editSubject(key);
+                });
+                
+                subjectsList.appendChild(subjectItem);
+            }
+            
+            document.getElementById('manageSubjectsModal').style.display = 'flex';
+        }
+
+        // Editar uma matéria
+        function editSubject(key) {
+            currentlyEditingSubject = key;
+            const subject = subjects[key];
+            
+            document.getElementById('editSubjectKey').value = key;
+            document.getElementById('editSubjectName').value = subject.name;
+            document.getElementById('editSubjectColor').value = subject.color;
+            
+            // Preencher a lista de tópicos
+            const topicsList = document.getElementById('editSubjectTopicsList');
+            topicsList.innerHTML = '';
+            
+            subject.topics.forEach((topic, index) => {
+                const topicItem = document.createElement('div');
+                topicItem.className = 'topic-list-item';
+                topicItem.innerHTML = `
+                    <span>${topic}</span>
+                    <button class="delete-btn" data-index="${index}">Remover</button>
+                `;
+                
+                topicItem.querySelector('.delete-btn').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.getAttribute('data-index'));
+                    subject.topics.splice(index, 1);
+                    editSubject(key); // Recarregar a lista
+                });
+                
+                topicsList.appendChild(topicItem);
+            });
+            
+            document.getElementById('manageSubjectsModal').style.display = 'none';
+            document.getElementById('editSubjectModal').style.display = 'flex';
+        }
+
+        // Adicionar novo tópico a uma matéria
+        function addNewTopicToSubject() {
+            const newTopic = document.getElementById('newTopicText').value.trim();
+            if (newTopic) {
+                subjects[currentlyEditingSubject].topics.push(newTopic);
+                document.getElementById('newTopicText').value = '';
+                editSubject(currentlyEditingSubject); // Recarregar a lista
+            }
+        }
+
+        // Salvar matéria editada
+        function saveEditedSubject() {
+            const key = document.getElementById('editSubjectKey').value;
+            const name = document.getElementById('editSubjectName').value;
+            const color = document.getElementById('editSubjectColor').value;
+            
+            subjects[key].name = name;
+            subjects[key].color = color;
+            
+            saveSubjectsToStorage();
+            initializeTopicsList();
+            populateSubjectDropdown();
+            document.getElementById('editSubjectModal').style.display = 'none';
+            
+            // Recarregar listeners de checkbox
+            document.querySelectorAll('.topic-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const topicItem = this.closest('.topic-item');
+                    const subject = topicItem.dataset.subject;
+                    const topic = topicItem.dataset.topic;
+                    const topicKey = `${subject}-${topic}`;
+                    
+                    if (this.checked) {
+                        topicItem.classList.add('completed');
+                        completedTopics[topicKey] = true;
+                    } else {
+                        topicItem.classList.remove('completed');
+                        delete completedTopics[topicKey];
+                    }
+                    
+                    saveCompletedTopics();
+                    updateProgress();
+                });
+            });
+        }
+
+        // Excluir matéria
+        function deleteSubject() {
+            if (confirm(`Tem certeza que deseja excluir a matéria "${subjects[currentlyEditingSubject].name}"?`)) {
+                delete subjects[currentlyEditingSubject];
+                saveSubjectsToStorage();
+                initializeTopicsList();
+                populateSubjectDropdown();
+                document.getElementById('editSubjectModal').style.display = 'none';
+            }
+        }
+
+        // Salvar nova matéria
+        function saveNewSubject() {
+            const name = document.getElementById('newSubjectName').value.trim();
+            const key = document.getElementById('newSubjectKey').value.trim();
+            const color = document.getElementById('newSubjectColor').value;
+            const topicsText = document.getElementById('newSubjectTopics').value;
+            
+            if (!name || !key) {
+                alert('Por favor, preencha o nome e a chave da matéria.');
+                return;
+            }
+            
+            if (subjects[key]) {
+                alert('Já existe uma matéria com esta chave. Por favor, escolha outra.');
+                return;
+            }
+            
+            const topics = topicsText.split('\n').filter(topic => topic.trim() !== '');
+            
+            subjects[key] = {
+                name: name,
+                color: color,
+                topics: topics
+            };
+            
+            saveSubjectsToStorage();
+            initializeTopicsList();
+            populateSubjectDropdown();
+            document.getElementById('addSubjectModal').style.display = 'none';
+            
+            // Limpar o formulário
+            document.getElementById('newSubjectName').value = '';
+            document.getElementById('newSubjectKey').value = '';
+            document.getElementById('newSubjectTopics').value = '';
+            
+            // Recarregar listeners de checkbox
+            document.querySelectorAll('.topic-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const topicItem = this.closest('.topic-item');
+                    const subject = topicItem.dataset.subject;
+                    const topic = topicItem.dataset.topic;
+                    const topicKey = `${subject}-${topic}`;
+                    
+                    if (this.checked) {
+                        topicItem.classList.add('completed');
+                        completedTopics[topicKey] = true;
+                    } else {
+                        topicItem.classList.remove('completed');
+                        delete completedTopics[topicKey];
+                    }
+                    
+                    saveCompletedTopics();
+                    updateProgress();
+                });
+            });
+        }
+
+        // Funções para drag and drop
+        function dragStart(e) {
+            e.dataTransfer.setData('subject', e.target.dataset.subject);
+            e.dataTransfer.setData('topic', e.target.dataset.topic);
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('class-time')) return;
+            
+            const subject = e.dataTransfer.getData('subject');
+            const topic = e.dataTransfer.getData('topic');
+            
+            currentSlot = e.target.closest('.time-slot');
+            if (currentSlot) {
+                currentSlot.classList.remove('free-time');
+                currentSlot.classList.add('study-time');
+                currentSlot.innerHTML = `
+                    <div class="time-label">${currentSlot.dataset.time}</div>
+                    <div class="topic-content">
+                        <span class="subject-badge" style="background-color: ${subjects[subject].color}">${subjects[subject].name.substring(0, 3)}</span>
+                        ${topic}
+                    </div>
+                `;
+                
+                saveSlotData(subject, topic);
+            }
+        }
+
+        // Salva os dados do slot
+        function saveSlotData(subject, topic) {
+            const weekKey = currentDate.toISOString().split('T')[0];
+            const day = currentSlot.dataset.day;
+            const time = currentSlot.dataset.time;
+            
+            if (!studyPlan[weekKey]) studyPlan[weekKey] = {};
+            if (!studyPlan[weekKey][day]) studyPlan[weekKey][day] = {};
+            
+            studyPlan[weekKey][day][time] = {
+                subject: subject,
+                topic: topic,
+                method: document.getElementById('studyMethod').value || 'revision'
+            };
+            
+            localStorage.setItem('studyPlan', JSON.stringify(studyPlan));
+        }
+
+        // Salva o tópico editado
+        function saveTopic() {
+            const subject = document.getElementById('topicSubject').value;
+            const topic = document.getElementById('topicTitle').value;
+            const method = document.getElementById('studyMethod').value;
+            
+            if (topic && currentSlot) {
+                currentSlot.classList.remove('free-time');
+                currentSlot.classList.add('study-time');
+                currentSlot.innerHTML = `
+                    <div class="time-label">${currentSlot.dataset.time}</div>
+                    <div class="topic-content">
+                        <span class="subject-badge" style="background-color: ${subjects[subject].color}">${subjects[subject].name.substring(0, 3)}</span>
+                        ${topic}
+                    </div>
+                `;
+                
+                saveSlotData(subject, topic, method);
+                document.getElementById('editModal').style.display = 'none';
+            }
+        }
+
+        // Carrega o plano de estudos salvo
+        function loadStudyPlan() {
+            const savedPlan = localStorage.getItem('studyPlan');
+            if (savedPlan) {
+                studyPlan = JSON.parse(savedPlan);
+                const weekKey = currentDate.toISOString().split('T')[0];
+                
+                if (studyPlan[weekKey]) {
+                    const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+                    
+                    days.forEach(day => {
+                        if (studyPlan[weekKey][day]) {
+                            const timeSlots = document.querySelectorAll(`#${day}-slots .time-slot`);
+                            
+                            timeSlots.forEach(slot => {
+                                const time = slot.dataset.time;
+                                if (studyPlan[weekKey][day][time] && !slot.classList.contains('class-time')) {
+                                    const data = studyPlan[weekKey][day][time];
+                                    slot.classList.remove('free-time');
+                                    slot.classList.add('study-time');
+                                    slot.innerHTML = `
+                                        <div class="time-label">${time}</div>
+                                        <div class="topic-content">
+                                            <span class="subject-badge" style="background-color: ${subjects[data.subject].color}">${subjects[data.subject].name.substring(0, 3)}</span>
+                                            ${data.topic}
+                                        </div>
+                                    `;
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        // Carrega os tópicos concluídos
+        function loadCompletedTopics() {
+            const savedCompleted = localStorage.getItem('completedTopics');
+            if (savedCompleted) {
+                completedTopics = JSON.parse(savedCompleted);
+            }
+        }
+
+        // Salva os tópicos concluídos
+        function saveCompletedTopics() {
+            localStorage.setItem('completedTopics', JSON.stringify(completedTopics));
+        }
+
+        // Atualiza a barra de progresso
+        function updateProgress() {
+            let totalTopics = 0;
+            let completedCount = 0;
+            
+            // Contar o total de tópicos e os concluídos
+            for (const subject of Object.values(subjects)) {
+                totalTopics += subject.topics.length;
+            }
+            
+            completedCount = Object.keys(completedTopics).length;
+            
+            const percentage = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+            
+            document.getElementById('progress-percentage').textContent = `${percentage}%`;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+        }
+
+        // Salva o plano de estudos
+        function saveStudyPlan() {
+            localStorage.setItem('studyPlan', JSON.stringify(studyPlan));
+            alert('Plano de estudos salvo com sucesso!');
+        }
+
+        // Reinicia o plano de estudos
+        function resetStudyPlan() {
+            if (confirm('Tem certeza que deseja reiniciar o plano de estudos? Todos os dados serão perdidos.')) {
+                localStorage.removeItem('studyPlan');
+                studyPlan = {};
+                initializePlanner();
+            }
+        }
+
+        // Exporta o plano de estudos
+        function exportStudyPlan() {
+            const dataStr = JSON.stringify({
+                studyPlan: studyPlan,
+                completedTopics: completedTopics,
+                subjects: subjects
+            });
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `plano_estudos_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+    </script>
+</body>
+</html>
